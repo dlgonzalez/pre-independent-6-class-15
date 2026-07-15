@@ -1,0 +1,634 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>The Art of Summarizing — Unit 12</title>
+<style>
+@import url('https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,400;0,9..144,600;0,9..144,700;1,9..144,500&family=DM+Sans:ital,wght@0,400;0,500;0,700;1,400&display=swap');
+
+:root{
+  --navy:#1a2744;
+  --navy-light:#28365a;
+  --offwhite:#faf7f2;
+  --paper:#ffffff;
+  --ink:#241f1a;
+  --muted:#6b6459;
+  --line:#e4ddd0;
+
+  --warmup:#2f8f7f;
+  --warmup-bg:#e9f4f1;
+  --teach:#c07a1f;
+  --teach-bg:#f8ecd8;
+  --practice:#3b6fa0;
+  --practice-bg:#e7f0f8;
+  --speaking:#7a5ea8;
+  --speaking-bg:#f0eaf6;
+  --wrap:#4c8c5b;
+  --wrap-bg:#eaf3ec;
+
+  --cut:#b3462c;
+  --keep:#2f8f5f;
+}
+
+*{box-sizing:border-box;}
+html{scroll-behavior:smooth;}
+body{
+  margin:0;
+  background:var(--offwhite);
+  color:var(--ink);
+  font-family:'DM Sans', sans-serif;
+  line-height:1.6;
+  padding-bottom:80px;
+}
+h1,h2,h3,h4{font-family:'Fraunces', serif; margin:0 0 .4em 0; letter-spacing:-.01em;}
+
+/* HEADER */
+header{
+  background:var(--navy);
+  color:#fff;
+  padding:28px 24px 22px;
+}
+.breadcrumb{
+  font-size:.78rem;
+  text-transform:uppercase;
+  letter-spacing:.08em;
+  color:#a9b6cf;
+  margin-bottom:10px;
+}
+header h1{
+  font-size:clamp(1.6rem, 4vw, 2.3rem);
+  font-weight:700;
+  color:#fff;
+}
+header p.sub{
+  color:#c8d1e3;
+  max-width:640px;
+  font-size:.98rem;
+  margin-top:6px;
+}
+.objective{
+  margin-top:18px;
+  background:rgba(255,255,255,.07);
+  border:1px solid rgba(255,255,255,.15);
+  border-radius:10px;
+  padding:14px 16px;
+  font-size:.92rem;
+  color:#e6ebf5;
+}
+.objective b{color:#fff;}
+
+/* PROGRESS BAR (sticky) */
+#progressWrap{
+  position:sticky; top:0; z-index:50;
+  background:var(--navy-light);
+  padding:10px 24px;
+  display:flex; align-items:center; gap:14px;
+  border-bottom:1px solid rgba(255,255,255,.08);
+}
+#progressLabel{color:#cdd6e8; font-size:.75rem; letter-spacing:.04em; white-space:nowrap;}
+#progressTrack{flex:1; height:6px; background:rgba(255,255,255,.15); border-radius:6px; overflow:hidden;}
+#progressFill{height:100%; width:0%; background:linear-gradient(90deg,#5b8fd9,#8fd9c4); transition:width .4s ease;}
+
+/* MAIN LAYOUT */
+main{max-width:820px; margin:0 auto; padding:0 20px;}
+section.block{
+  background:var(--paper);
+  border:1px solid var(--line);
+  border-radius:14px;
+  padding:26px 26px 22px;
+  margin:26px 0;
+  box-shadow:0 1px 2px rgba(26,39,68,.04);
+}
+
+.tag{
+  display:inline-block;
+  font-size:.7rem;
+  font-weight:700;
+  letter-spacing:.1em;
+  text-transform:uppercase;
+  padding:4px 10px;
+  border-radius:20px;
+  margin-bottom:12px;
+}
+.tag-warmup{background:var(--warmup-bg); color:var(--warmup);}
+.tag-teach{background:var(--teach-bg); color:var(--teach);}
+.tag-practice{background:var(--practice-bg); color:var(--practice);}
+.tag-speaking{background:var(--speaking-bg); color:var(--speaking);}
+.tag-wrap{background:var(--wrap-bg); color:var(--wrap);}
+
+section.block h2{font-size:1.35rem;}
+
+.instructions{color:var(--muted); font-size:.94rem; margin-bottom:16px;}
+
+/* PASSAGE CARDS */
+.passage{
+  background:var(--offwhite);
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:16px 18px;
+  font-size:.98rem;
+}
+.passage.tight{font-style:italic; color:var(--muted);}
+
+/* RULE / DARK BOX */
+.rulebox{
+  background:var(--navy);
+  color:#eef1f8;
+  border-radius:12px;
+  padding:20px 22px;
+  margin:16px 0;
+}
+.rulebox h4{color:#fff; font-size:1rem; margin-bottom:10px;}
+.rule-grid{display:grid; grid-template-columns:1fr 1fr; gap:18px;}
+@media(max-width:600px){.rule-grid{grid-template-columns:1fr;}}
+.rule-col p{margin:0 0 8px 0; font-size:.88rem; color:#cfd7e8;}
+.rule-col ul{margin:0; padding-left:18px; font-size:.9rem;}
+.rule-col.keep-col h5{color:#8fe0b5;}
+.rule-col.cut-col h5{color:#f0a58d;}
+.rule-col h5{margin:0 0 6px 0; font-size:.85rem; letter-spacing:.03em; text-transform:uppercase;}
+
+/* COLLAPSIBLE SBLOCK */
+.sblock{margin-top:14px;}
+.sblock-toggle{
+  display:inline-flex; align-items:center; gap:8px;
+  background:none; border:1.5px solid var(--navy);
+  color:var(--navy); font-family:'DM Sans',sans-serif;
+  font-weight:700; font-size:.85rem;
+  padding:8px 16px; border-radius:30px; cursor:pointer;
+  transition:background .2s;
+}
+.sblock-toggle:hover{background:var(--navy); color:#fff;}
+.sblock-toggle .arrow{transition:transform .25s;}
+.sblock.open .sblock-toggle .arrow{transform:rotate(90deg);}
+.sblock-content{
+  max-height:0; overflow:hidden;
+  transition:max-height .35s ease;
+}
+.sblock.open .sblock-content{max-height:2000px;}
+.sblock-inner{padding:14px 2px 4px;}
+
+/* CLICKABLE SENTENCES */
+.clickable-passage p{
+  margin:0 0 8px 0;
+  cursor:pointer;
+  padding:6px 8px;
+  border-radius:6px;
+  border:1px solid transparent;
+  transition:all .15s;
+}
+.clickable-passage p:hover{background:#f1ede4;}
+.clickable-passage p.marked-cut{
+  text-decoration:line-through;
+  color:#b08b7f;
+  background:#fbeee9;
+  border-color:#f0d3c8;
+}
+.clickable-passage p.marked-keep{
+  background:#eaf6ee;
+  border-color:#c9e8d2;
+  color:#245c3a;
+}
+.sent-hint{font-size:.72rem; color:var(--muted); margin-top:4px;}
+
+/* MCQ */
+.mcq-item{
+  border:1px solid var(--line);
+  border-radius:10px;
+  padding:14px 16px;
+  margin-bottom:12px;
+}
+.mcq-sentence{font-style:italic; margin-bottom:10px;}
+.mcq-buttons button{
+  font-family:'DM Sans',sans-serif; font-weight:700; font-size:.85rem;
+  border-radius:20px; padding:7px 16px; margin-right:8px;
+  cursor:pointer; border:1.5px solid var(--line); background:#fff;
+}
+.mcq-buttons button.b-keep:hover{border-color:var(--keep); color:var(--keep);}
+.mcq-buttons button.b-cut:hover{border-color:var(--cut); color:var(--cut);}
+.mcq-feedback{
+  margin-top:10px; padding:10px 12px; border-radius:8px;
+  font-size:.88rem; display:none;
+}
+.mcq-feedback.show{display:block;}
+.mcq-feedback.correct{background:#eaf6ee; color:#245c3a;}
+.mcq-feedback.incorrect{background:#fbeee9; color:#8a3a24;}
+
+/* WRITING BOX */
+textarea{
+  width:100%; min-height:110px;
+  font-family:'DM Sans',sans-serif; font-size:.96rem;
+  border:1.5px solid var(--line); border-radius:10px;
+  padding:12px 14px; resize:vertical;
+}
+textarea:focus{outline:none; border-color:var(--practice);}
+.factlist{background:var(--offwhite); border:1px solid var(--line); border-radius:10px; padding:14px 18px; margin-bottom:16px;}
+.factlist ul{margin:6px 0 0 0; padding-left:18px;}
+
+.btn-primary{
+  background:var(--navy); color:#fff; border:none;
+  font-family:'DM Sans',sans-serif; font-weight:700; font-size:.88rem;
+  padding:10px 20px; border-radius:30px; cursor:pointer; margin-top:12px;
+}
+.btn-primary:hover{background:var(--navy-light);}
+.btn-primary:disabled{opacity:.6; cursor:default;}
+
+.ai-feedback{
+  margin-top:16px; border-radius:10px; padding:16px 18px;
+  background:var(--practice-bg); border:1px solid #cfe0ef;
+  font-size:.92rem; display:none;
+}
+.ai-feedback.show{display:block;}
+.ai-feedback .ai-label{font-weight:700; color:var(--practice); font-size:.75rem; text-transform:uppercase; letter-spacing:.06em; margin-bottom:6px;}
+.ai-feedback .fallback-link{display:inline-block; margin-top:8px; font-size:.8rem; color:var(--practice);}
+.loading-dots::after{content:'...'; animation:dots 1.2s steps(4,end) infinite;}
+@keyframes dots{0%,20%{content:'.'}40%{content:'..'}60%,100%{content:'...'}}
+
+/* SPEAKING TABLE */
+.notes-grid{display:grid; grid-template-columns:1fr; gap:12px; margin:14px 0;}
+.note-card{border:1.5px solid var(--speaking); border-radius:10px; padding:12px 14px; background:var(--speaking-bg);}
+.note-card label{display:block; font-weight:700; font-size:.78rem; text-transform:uppercase; letter-spacing:.05em; color:var(--speaking); margin-bottom:6px;}
+.note-card textarea{border-color:#d8c9ea; min-height:60px;}
+
+/* CHECKLIST */
+.checklist{list-style:none; margin:0; padding:0;}
+.checklist li{
+  display:flex; align-items:flex-start; gap:10px;
+  padding:9px 4px; border-bottom:1px dashed var(--line);
+  font-size:.94rem; cursor:pointer;
+}
+.checklist li:last-child{border-bottom:none;}
+.checklist input{margin-top:3px; width:16px; height:16px; accent-color:var(--wrap);}
+.checklist li.checked span{color:var(--muted); text-decoration:line-through;}
+
+.step-note{
+  font-size:.82rem; color:var(--muted); background:#f4f1ea; border-radius:8px; padding:8px 12px; margin-top:10px;
+}
+</style>
+</head>
+<body>
+
+<header>
+  <div class="breadcrumb">Pre-Independent 4 · Unit 12 · Thinking Skill</div>
+  <h1>The Art of Summarizing</h1>
+  <p class="sub">A step-by-step lesson to help you take a long story and turn it into a short, clear summary — a skill you'll use constantly in English, whether you're retelling news, a movie, or something that happened to you.</p>
+  <div class="objective"><b>Goal:</b> by the end of this lesson, you will be able to identify the essential information in a story and produce a clear, 3-sentence summary of it — in writing and out loud.</div>
+</header>
+
+<div id="progressWrap">
+  <span id="progressLabel">Progress: 0 / 6 steps</span>
+  <div id="progressTrack"><div id="progressFill"></div></div>
+</div>
+
+<main>
+
+<!-- STEP 1: WARM-UP -->
+<section class="block" id="step1">
+  <span class="tag tag-warmup">Step 1 · Warm-Up</span>
+  <h2>Which one would you rather hear?</h2>
+  <p class="instructions">Read both versions of the same story below. Then answer the question underneath.</p>
+
+  <div class="passage">
+    <b>Version A:</b> "So last Saturday I woke up around 9, which is kind of late for me, and I made coffee first like I always do, and then I checked my phone for like twenty minutes, just scrolling, nothing important, and then I finally got dressed but I couldn't decide what to wear so I tried on three different shirts, and then I left around 11 and drove to the mall because I needed a birthday gift for my sister, and traffic wasn't bad, and I found a really nice scarf, blue with gold stripes, in a shop I'd never been to, and I paid with my card, and on the way home I stopped for lunch at a taco place, and I finally got home around 3 and wrapped the gift."
+  </div>
+
+  <div class="passage tight" style="margin-top:10px;">
+    <b>Version B:</b> "Last Saturday I went to the mall and bought my sister a scarf for her birthday."
+  </div>
+
+  <div class="sblock" id="sblock-warmup">
+    <button class="sblock-toggle" onclick="toggleBlock('sblock-warmup')"><span class="arrow">▸</span> Answer this: which version would you rather hear from a friend, and why?</button>
+    <div class="sblock-content"><div class="sblock-inner">
+      <p style="font-size:.9rem;">There's no single right answer — but most people prefer Version B in everyday conversation, because it gets to the point. Version A isn't "wrong," it's just full of details that don't change the main story. That difference is exactly what this lesson is about: knowing <i>what to keep</i> and <i>what to leave out</i>.</p>
+      <p class="step-note">💬 In your breakout room: tell your partner which version you preferred and why. Then think of one story you told recently — was it more like Version A or Version B?</p>
+    </div></div>
+  </div>
+</section>
+
+<!-- STEP 2: TEACH -->
+<section class="block" id="step2">
+  <span class="tag tag-teach">Step 2 · Learn the Rule</span>
+  <h2>What actually goes into a summary?</h2>
+  <p class="instructions">A summary is not a shorter copy of the story — it's a rebuilt version that keeps only the essential parts.</p>
+
+  <div class="rulebox">
+    <h4>A good summary includes only:</h4>
+    <div class="rule-grid">
+      <div class="rule-col keep-col">
+        <h5>✓ Keep</h5>
+        <ul>
+          <li>Who was involved</li>
+          <li>The key events — what happened</li>
+          <li>The result or effect</li>
+        </ul>
+      </div>
+      <div class="rule-col cut-col">
+        <h5>✕ Cut</h5>
+        <ul>
+          <li>Small details (times, minor actions)</li>
+          <li>Long explanations</li>
+          <li>Exact quotes</li>
+          <li>Your own opinion about it</li>
+        </ul>
+      </div>
+    </div>
+  </div>
+
+  <p class="step-note">Notice: Version B from Step 1 followed this exact rule — <b>who</b> (I), <b>what happened</b> (went to the mall, bought a scarf), <b>result</b> (a gift for her birthday). Everything else was cut.</p>
+</section>
+
+<!-- STEP 3: WORKED EXAMPLE -->
+<section class="block" id="step3">
+  <span class="tag tag-teach">Step 3 · Watch the Thinking</span>
+  <h2>Worked example: Marcus and the viral taco</h2>
+  <p class="instructions">Read the story once. Then open the walkthrough to see how each sentence gets sorted into KEEP or CUT — and why.</p>
+
+  <div class="passage" id="marcusPassage">
+    Marcus Webb has run a small taco truck in Denver for six years. He usually parks outside a hardware store, and business is slow most days. One afternoon, a customer filmed Marcus inventing a new taco for a picky kid who didn't like anything on the menu, and posted the video online. The video got millions of views in a few days. People started driving from other cities just to try "the kid's taco." Marcus said the attention was overwhelming at first because he wasn't used to talking to reporters. He hired two new employees and opened a second truck. A year later, Marcus opened his first restaurant. He still keeps the kid's taco on the menu. I think it's amazing that one video can change someone's whole life.
+  </div>
+
+  <div class="sblock" id="sblock-marcus">
+    <button class="sblock-toggle" onclick="toggleBlock('sblock-marcus')"><span class="arrow">▸</span> Show the walkthrough</button>
+    <div class="sblock-content"><div class="sblock-inner">
+      <ul style="font-size:.9rem; padding-left:18px;">
+        <li><span style="color:var(--keep); font-weight:700;">KEEP</span> — "Marcus Webb runs a taco truck." → tells us <i>who</i>.</li>
+        <li><span style="color:var(--cut); font-weight:700;">CUT</span> — "He usually parks outside a hardware store, and business is slow most days." → minor detail, doesn't affect the story's outcome.</li>
+        <li><span style="color:var(--keep); font-weight:700;">KEEP</span> — "A customer filmed him inventing a taco and posted it online." → this is the key event.</li>
+        <li><span style="color:var(--cut); font-weight:700;">CUT</span> — "The video got millions of views in a few days." → an interesting number, but a detail — the effect is what matters, not the exact figure.</li>
+        <li><span style="color:var(--keep); font-weight:700;">KEEP</span> — "People started coming from other cities." → shows the effect.</li>
+        <li><span style="color:var(--cut); font-weight:700;">CUT</span> — "Marcus said the attention was overwhelming..." → this is explaining a feeling, close to a quote. Not essential.</li>
+        <li><span style="color:var(--keep); font-weight:700;">KEEP</span> — "He opened a restaurant a year later." → the result.</li>
+        <li><span style="color:var(--cut); font-weight:700;">CUT</span> — "I think it's amazing that..." → this is an opinion. Always cut.</li>
+      </ul>
+      <p class="passage tight" style="margin-top:12px;">Model summary: <i>"Marcus Webb, a taco truck owner in Denver, became famous after a video of him inventing a taco went viral. As a result, he opened a second truck and later his own restaurant."</i></p>
+    </div></div>
+  </div>
+</section>
+
+<!-- STEP 4: PRACTICE A - identify -->
+<section class="block" id="step4">
+  <span class="tag tag-practice">Step 4 · Practice — Sort It Yourself</span>
+  <h2>Ana Torres and the viral violin video</h2>
+  <p class="instructions">Click each sentence below to mark it. <b>Click once</b> for <span style="color:var(--cut); font-weight:700;">CUT</span>, <b>click again</b> for <span style="color:var(--keep); font-weight:700;">KEEP</span>, and a third click clears it. Decide for all 10 sentences, then reveal the model answer.</p>
+
+  <div class="clickable-passage" id="anaPassage">
+    <p onclick="cycleMark(this)">1. Ana Torres has played violin on the same street corner in Austin for two years.</p>
+    <p onclick="cycleMark(this)">2. She usually starts playing around 6 p.m., right after the shops close.</p>
+    <p onclick="cycleMark(this)">3. Last month, a tourist recorded her playing and shared the video online.</p>
+    <p onclick="cycleMark(this)">4. The video reached ten million views in one week.</p>
+    <p onclick="cycleMark(this)">5. Ana said she cried when she saw how many people had shared it.</p>
+    <p onclick="cycleMark(this)">6. Several music producers contacted her and offered to help her record an album.</p>
+    <p onclick="cycleMark(this)">7. She signed with a small independent label two weeks later.</p>
+    <p onclick="cycleMark(this)">8. Her first single came out three months after the video went viral.</p>
+    <p onclick="cycleMark(this)">9. I really admire how calm she stayed through all of this.</p>
+    <p onclick="cycleMark(this)">10. She still plays on the same street corner sometimes, just because she enjoys it.</p>
+  </div>
+  <p class="sent-hint">Tip: ask yourself for each sentence — is this <i>who</i>, a <i>key event</i>, or a <i>result</i>? Or is it a detail, explanation, quote, or opinion?</p>
+
+  <div class="sblock" id="sblock-ana">
+    <button class="sblock-toggle" onclick="toggleBlock('sblock-ana')"><span class="arrow">▸</span> Reveal the model answer</button>
+    <div class="sblock-content"><div class="sblock-inner">
+      <p style="font-size:.9rem;"><span style="color:var(--keep); font-weight:700;">KEEP:</span> 1, 3, 6, 7, 8, 10 — these give us who, the key events, and the results.</p>
+      <p style="font-size:.9rem;"><span style="color:var(--cut); font-weight:700;">CUT:</span> 2 (minor detail — a specific time), 4 (a striking number, but still a detail), 5 (an emotional quote), 9 (a personal opinion).</p>
+      <p class="passage tight" style="margin-top:10px;">Model summary: <i>"Ana Torres, a street violinist in Austin, went viral after a video of her playing was shared online. As a result, she signed a record deal and released her first single a few months later."</i></p>
+    </div></div>
+  </div>
+</section>
+
+<!-- STEP 5: PRACTICE B - MCQ quickfire -->
+<section class="block" id="step5">
+  <span class="tag tag-practice">Step 5 · Practice — Quick Judgment</span>
+  <h2>Keep it, or cut it?</h2>
+  <p class="instructions">These sentences come from different news stories. For each one, decide: does it belong in a summary?</p>
+
+  <div id="mcqContainer"></div>
+</section>
+
+<!-- STEP 6: PRACTICE C - build your own -->
+<section class="block" id="step6">
+  <span class="tag tag-practice">Step 6 · Practice — Write Your Own</span>
+  <h2>Build a summary from the facts</h2>
+  <p class="instructions">Below are the essential facts about Diego Reyes — already sorted for you. Use them to write a summary of <b>3 sentences or fewer</b>.</p>
+
+  <div class="factlist">
+    <b>Kept facts:</b>
+    <ul>
+      <li>Diego Reyes teaches math at a public school in Lima.</li>
+      <li>He built a simple app to help his students practice fractions.</li>
+      <li>A colleague shared the app online, and it was downloaded 50,000 times in one month.</li>
+      <li>A software company invited him to help design educational tools professionally.</li>
+    </ul>
+  </div>
+
+  <textarea id="summaryInput" placeholder="Write your 3-sentence summary here..."></textarea>
+  <br>
+  <button class="btn-primary" onclick="getAIFeedback()">Get feedback on my summary</button>
+
+  <div class="ai-feedback" id="aiFeedbackBox">
+    <div class="ai-label">Feedback</div>
+    <div id="aiFeedbackText"></div>
+  </div>
+</section>
+
+<!-- STEP 7: SPEAKING -->
+<section class="block" id="step7">
+  <span class="tag tag-speaking">Step 7 · Prepare to Speak</span>
+  <h2>The Floating Garden — get ready to summarize out loud</h2>
+  <p class="instructions">Read the story once. Then fill in the three note boxes below — just short words or phrases, not full sentences. You'll use these notes to give an oral summary to a partner, without reading directly from the text.</p>
+
+  <div class="passage">
+    Rosa Delgado turned the roof of her apartment building into a small vegetable garden two years ago, using only recycled containers. Neighbors were skeptical at first, but the garden slowly grew into a shared space where residents met every weekend to plant and harvest together. A local newspaper published a photo of the garden, and a city council member saw it and invited Rosa to speak at a public meeting about urban farming. The city later approved a small grant program so other buildings could start similar gardens. Rosa's building now hosts free gardening classes twice a month.
+  </div>
+
+  <div class="notes-grid">
+    <div class="note-card">
+      <label>Who</label>
+      <textarea placeholder="e.g. Rosa Delgado, an apartment resident..."></textarea>
+    </div>
+    <div class="note-card">
+      <label>What happened (key events)</label>
+      <textarea placeholder="e.g. built a rooftop garden, newspaper photo, invited to speak..."></textarea>
+    </div>
+    <div class="note-card">
+      <label>Result</label>
+      <textarea placeholder="e.g. city grant program, free classes..."></textarea>
+    </div>
+  </div>
+
+  <p class="step-note">💬 With your partner: take turns giving a full oral summary using only your notes — no reading the original text. Then swap roles for a different story your teacher gives you.</p>
+</section>
+
+<!-- STEP 8: WRAP UP -->
+<section class="block" id="step8">
+  <span class="tag tag-wrap">Step 8 · Self-Check</span>
+  <h2>Before you say or write a summary, check:</h2>
+  <ul class="checklist" id="finalChecklist">
+    <li><input type="checkbox" onclick="toggleCheck(this)"><span>I included who was involved.</span></li>
+    <li><input type="checkbox" onclick="toggleCheck(this)"><span>I included the key events.</span></li>
+    <li><input type="checkbox" onclick="toggleCheck(this)"><span>I included the result.</span></li>
+    <li><input type="checkbox" onclick="toggleCheck(this)"><span>I did NOT include small details.</span></li>
+    <li><input type="checkbox" onclick="toggleCheck(this)"><span>I did NOT include long explanations.</span></li>
+    <li><input type="checkbox" onclick="toggleCheck(this)"><span>I did NOT include exact quotes.</span></li>
+    <li><input type="checkbox" onclick="toggleCheck(this)"><span>I did NOT include my own opinion.</span></li>
+  </ul>
+  <p class="step-note">Save this checklist in your notes — you can reuse it any time you need to summarize a story, article, or video for class.</p>
+</section>
+
+</main>
+
+<script>
+/* ---------- SBLOCK TOGGLE ---------- */
+function toggleBlock(id){
+  document.getElementById(id).classList.toggle('open');
+}
+
+/* ---------- CLICK-TO-MARK SENTENCES ---------- */
+function cycleMark(el){
+  if(el.classList.contains('marked-cut')){
+    el.classList.remove('marked-cut');
+    el.classList.add('marked-keep');
+  } else if(el.classList.contains('marked-keep')){
+    el.classList.remove('marked-keep');
+  } else {
+    el.classList.add('marked-cut');
+  }
+  updateProgress();
+}
+
+/* ---------- MCQ QUICKFIRE ---------- */
+const mcqData = [
+  {text:"The mayor announced a new park will open downtown next spring.", answer:"keep", explain:"This is a key fact — what happened."},
+  {text:"It was raining lightly when the reporter interviewed the mayor.", answer:"cut", explain:"A small, unimportant detail."},
+  {text:"The company's CEO stated, \"We are thrilled to bring this technology to families everywhere.\"", answer:"cut", explain:"An exact quote — always cut."},
+  {text:"The factory closed, and 200 workers lost their jobs.", answer:"keep", explain:"This is the result/effect."},
+  {text:"Personally, I think this was a terrible decision by the company.", answer:"cut", explain:"An opinion, not a fact from the story."},
+  {text:"Scientists explained in detail the complex chemical process, covering three separate stages.", answer:"cut", explain:"A long explanation — summarize don't recount it."}
+];
+
+const mcqContainer = document.getElementById('mcqContainer');
+mcqData.forEach((item, i) => {
+  const div = document.createElement('div');
+  div.className = 'mcq-item';
+  div.innerHTML = `
+    <div class="mcq-sentence">"${item.text}"</div>
+    <div class="mcq-buttons">
+      <button class="b-keep" onclick="checkMCQ(${i}, 'keep', this)">Keep</button>
+      <button class="b-cut" onclick="checkMCQ(${i}, 'cut', this)">Cut</button>
+    </div>
+    <div class="mcq-feedback" id="mcqFeedback${i}"></div>
+  `;
+  mcqContainer.appendChild(div);
+});
+
+function checkMCQ(i, choice, btn){
+  const item = mcqData[i];
+  const fb = document.getElementById('mcqFeedback' + i);
+  const correct = (choice === item.answer);
+  fb.classList.add('show');
+  fb.classList.toggle('correct', correct);
+  fb.classList.toggle('incorrect', !correct);
+  fb.textContent = (correct ? "✓ Correct — " : "✕ Not quite — ") + item.explain;
+  btn.parentElement.querySelectorAll('button').forEach(b => b.disabled = true);
+  updateProgress();
+}
+
+/* ---------- AI FEEDBACK (Claude API with Gemini fallback) ---------- */
+async function getAIFeedback(){
+  const input = document.getElementById('summaryInput').value.trim();
+  const box = document.getElementById('aiFeedbackBox');
+  const textEl = document.getElementById('aiFeedbackText');
+
+  if(input.length < 10){
+    box.classList.add('show');
+    textEl.innerHTML = "Write your summary first, then click the button again.";
+    return;
+  }
+
+  box.classList.add('show');
+  textEl.innerHTML = '<span class="loading-dots">Reading your summary</span>';
+
+  const systemPrompt = `You are a warm, encouraging English teacher giving feedback to a B1+ adult student on a short summarizing exercise. The student read these facts about Diego Reyes: he teaches math in Lima, built a fractions app, it was downloaded 50,000 times after a colleague shared it, and a software company invited him to design educational tools professionally.
+
+The student's task was to write a summary of 3 sentences or fewer that includes WHO, the KEY EVENTS, and the RESULT — and avoids small details, long explanations, quotes, or opinions.
+
+Give feedback in English, in 3-4 short sentences:
+1. Quote a short piece of the student's actual text.
+2. Say clearly whether they included who/key events/result.
+3. Give exactly ONE specific, constructive correction (grammar or content) if needed — do not list multiple errors.
+4. End on an encouraging note.
+
+Keep it friendly and simple. Do not use complex vocabulary.`;
+
+  try{
+    const response = await fetch("https://api.anthropic.com/v1/messages", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({
+        model: "claude-sonnet-4-6",
+        max_tokens: 1000,
+        system: systemPrompt,
+        messages: [
+          { role: "user", content: `Here is my summary: "${input}"` }
+        ]
+      })
+    });
+
+    const data = await response.json();
+    const textBlocks = (data.content || []).filter(b => b.type === "text").map(b => b.text).join("\n");
+
+    if(!textBlocks){ throw new Error("empty response"); }
+
+    textEl.innerHTML = textBlocks.replace(/\n/g, "<br>");
+    updateProgress();
+
+  } catch(err){
+    textEl.innerHTML = `Sorry, feedback couldn't load right now. You can also check your summary with our Gemini helper.
+      <br><a class="fallback-link" href="https://gemini.google.com" target="_blank">Open Gemini feedback helper →</a>`;
+  }
+}
+
+/* ---------- CHECKLIST ---------- */
+function toggleCheck(cb){
+  cb.parentElement.classList.toggle('checked', cb.checked);
+  updateProgress();
+}
+
+/* ---------- PROGRESS TRACKER ---------- */
+function updateProgress(){
+  let done = 0;
+  const total = 6;
+
+  // Step 4: at least 6 sentences marked in Ana passage
+  const anaMarks = document.querySelectorAll('#anaPassage p.marked-cut, #anaPassage p.marked-keep').length;
+  if(anaMarks >= 6) done++;
+
+  // Step 5: all MCQ answered
+  const mcqAnswered = document.querySelectorAll('.mcq-feedback.show').length;
+  if(mcqAnswered === mcqData.length) done++;
+
+  // Step 6: AI feedback received
+  if(document.getElementById('aiFeedbackBox').classList.contains('show') &&
+     !document.getElementById('aiFeedbackText').innerHTML.includes('Write your summary')) done++;
+
+  // Step 7: at least one note filled
+  const notesFilled = Array.from(document.querySelectorAll('.note-card textarea')).filter(t => t.value.trim().length > 2).length;
+  if(notesFilled >= 2) done++;
+
+  // Step 8: checklist
+  const checked = document.querySelectorAll('#finalChecklist input:checked').length;
+  if(checked === 7) done++;
+
+  // Steps 1-3 are reading-based: count as done once any sblock opened
+  const anySblockOpen = document.querySelectorAll('.sblock.open').length > 0;
+  if(anySblockOpen) done++;
+
+  const pct = Math.min(100, Math.round((done/total)*100));
+  document.getElementById('progressFill').style.width = pct + '%';
+  document.getElementById('progressLabel').textContent = `Progress: ${done} / ${total} steps`;
+}
+
+document.querySelectorAll('.note-card textarea').forEach(t => t.addEventListener('input', updateProgress));
+</script>
+
+</body>
+</html>
